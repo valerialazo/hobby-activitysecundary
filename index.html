@@ -1,0 +1,743 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hobby Explorer - EFL Learning App</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #4F46E5;
+            --secondary: #10B981;
+            --danger: #EF4444;
+            --warning: #F59E0B;
+            --bg-color: #F3F4F6;
+            --text-main: #1F2937;
+            --card-bg: #FFFFFF;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            line-height: 1.6;
+        }
+
+        /* Navigation & Header */
+        header {
+            background: var(--primary);
+            color: white;
+            padding: 1rem 2rem;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        .header-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+
+        .stats {
+            display: flex;
+            gap: 15px;
+            font-weight: 600;
+            background: rgba(255,255,255,0.2);
+            padding: 5px 15px;
+            border-radius: 20px;
+        }
+
+        nav {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        nav button {
+            background: transparent;
+            color: white;
+            border: 1px solid rgba(255,255,255,0.5);
+            padding: 5px 10px;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        nav button:hover, nav button.active {
+            background: white;
+            color: var(--primary);
+        }
+
+        /* Progress Bar */
+        .progress-container {
+            width: 100%;
+            background: rgba(255,255,255,0.3);
+            height: 8px;
+            border-radius: 4px;
+            margin-top: 10px;
+        }
+
+        .progress-bar {
+            height: 100%;
+            background: var(--secondary);
+            border-radius: 4px;
+            width: 0%;
+            transition: width 0.5s ease;
+        }
+
+        /* Main Content */
+        main {
+            padding: 2rem;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .section {
+            display: none;
+            animation: fadeIn 0.5s ease;
+        }
+
+        .section.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        h1, h2 {
+            margin-bottom: 1.5rem;
+            color: var(--primary);
+        }
+
+        /* Cards & Grids */
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 20px;
+        }
+
+        .card {
+            background: var(--card-bg);
+            padding: 1.5rem;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+            text-align: center;
+            transition: transform 0.2s;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+        }
+
+        .emoji-large {
+            font-size: 4rem;
+            margin-bottom: 10px;
+        }
+
+        .btn {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 600;
+            transition: 0.3s;
+            margin-top: 10px;
+        }
+
+        .btn:hover { background: #3730A3; }
+        .btn-secondary { background: var(--secondary); }
+        .btn-secondary:hover { background: #059669; }
+
+        /* Drag and Drop Match */
+        .match-container {
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+
+        .draggables, .dropzones {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .draggable {
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            cursor: grab;
+            text-align: center;
+            font-size: 2rem;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .dropzone {
+            background: #E5E7EB;
+            padding: 15px;
+            border-radius: 8px;
+            border: 2px dashed #9CA3AF;
+            min-height: 70px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+            font-weight: 600;
+        }
+
+        .dropzone.correct {
+            background: #D1FAE5;
+            border-color: var(--secondary);
+            color: var(--secondary);
+        }
+
+        /* Quiz & Forms */
+        .question-box {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .options label {
+            background: #F3F4F6;
+            padding: 10px;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .options label:hover { background: #E5E7EB; }
+        
+        textarea, input[type="text"] {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #E5E7EB;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            font-size: 1rem;
+        }
+
+        .feedback-box {
+            margin-top: 15px;
+            padding: 15px;
+            border-radius: 8px;
+            display: none;
+        }
+
+        .feedback-box.success { background: #D1FAE5; color: #065F46; display: block; }
+        .feedback-box.error { background: #FEE2E2; color: #991B1B; display: block; }
+
+        /* Dashboard Table */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            border-radius: 8px;
+            overflow: hidden;
+        }
+
+        th, td {
+            padding: 15px;
+            text-align: left;
+            border-bottom: 1px solid #E5E7EB;
+        }
+
+        th { background: var(--primary); color: white; }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="header-top">
+            <h2>🌍 Hobby Explorer</h2>
+            <div class="stats">
+                <span>Score: <span id="score-display">0</span></span>
+                <span>Progress: <span id="progress-text">0%</span></span>
+            </div>
+        </div>
+        <nav id="navbar">
+            <!-- Buttons injected by JS -->
+        </nav>
+        <div class="progress-container">
+            <div class="progress-bar" id="progress-bar"></div>
+        </div>
+    </header>
+
+    <main>
+        <!-- 1. Welcome Page -->
+        <section id="welcome" class="section active">
+            <div class="card" style="text-align: center; padding: 4rem 2rem;">
+                <div class="emoji-large">🚀</div>
+                <h1>Welcome to Hobby Explorer!</h1>
+                <p>Learn new words, practice English, and talk about what you love doing.</p>
+                <br>
+                <button class="btn btn-secondary" onclick="navigate('learn')">Start Learning</button>
+            </div>
+        </section>
+
+        <!-- 2. Learn the Hobbies -->
+        <section id="learn" class="section">
+            <h2>Learn the Hobbies</h2>
+            <p>Click "Listen" to hear the pronunciation.</p>
+            <div class="grid" id="learn-grid"></div>
+        </section>
+
+        <!-- 3. Match the Hobby -->
+        <section id="match" class="section">
+            <h2>Match the Hobby</h2>
+            <p>Drag the picture to the correct word.</p>
+            <div class="match-container">
+                <div class="draggables" id="drag-items"></div>
+                <div class="dropzones" id="drop-zones"></div>
+            </div>
+        </section>
+
+        <!-- 4. Listening Activity -->
+        <section id="listening" class="section">
+            <h2>Listening Practice</h2>
+            <p>Listen to the audio and choose the correct hobby.</p>
+            <div id="listen-questions"></div>
+            <button class="btn" onclick="checkListening()">Check Answers</button>
+            <div id="listen-feedback" class="feedback-box"></div>
+        </section>
+
+        <!-- 5. Likes & Dislikes -->
+        <section id="grammar" class="section">
+            <h2>Likes and Dislikes Practice</h2>
+            <p>Choose the correct word to complete the sentence.</p>
+            <div id="grammar-questions"></div>
+            <button class="btn" onclick="checkGrammar()">Check Answers</button>
+            <div id="grammar-feedback" class="feedback-box"></div>
+        </section>
+
+        <!-- 6 & 7. Writing & AI Feedback -->
+        <section id="writing" class="section">
+            <h2>My Favorite Hobby</h2>
+            <div class="card">
+                <p>Write sentences about your favorite hobby using English.</p>
+                <br>
+                <label><strong>1. Complete the sentence:</strong></label>
+                <input type="text" id="write-1" placeholder="My favorite hobby is...">
+                
+                <label><strong>2. Tell me why:</strong></label>
+                <textarea id="write-2" rows="3" placeholder="I like... because..."></textarea>
+                
+                <button class="btn" onclick="submitWriting()">Submit for AI Tutor Feedback</button>
+                <div id="ai-feedback" class="feedback-box"></div>
+            </div>
+        </section>
+
+        <!-- 8. Hobby Recommender -->
+        <section id="recommender" class="section">
+            <h2>AI Hobby Recommender</h2>
+            <div class="card">
+                <p>Answer these questions to get a personalized hobby recommendation!</p>
+                <br>
+                <div class="options">
+                    <label><input type="checkbox" id="rec-sports"> Do you like sports?</label>
+                    <label><input type="checkbox" id="rec-art"> Do you like art?</label>
+                    <label><input type="checkbox" id="rec-tech"> Do you enjoy technology?</label>
+                    <label><input type="checkbox" id="rec-outdoors"> Do you like outdoor activities?</label>
+                </div>
+                <button class="btn" onclick="generateRecommendation()">Find My Hobby</button>
+                <div id="rec-result" class="feedback-box" style="margin-top: 15px; font-size: 1.2rem;"></div>
+            </div>
+        </section>
+
+        <!-- 9. Final Quiz -->
+        <section id="quiz" class="section">
+            <h2>Final Quiz</h2>
+            <p>Test your knowledge!</p>
+            <div id="quiz-questions"></div>
+            <button class="btn btn-secondary" onclick="submitQuiz()">Submit Quiz</button>
+            <div id="quiz-feedback" class="feedback-box" style="text-align: center; font-size: 1.5rem;"></div>
+        </section>
+
+        <!-- 10. Teacher Dashboard -->
+        <section id="dashboard" class="section">
+            <h2>Teacher Dashboard</h2>
+            <p>View student progress and scores.</p>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Student Name</th>
+                        <th>Activities Completed</th>
+                        <th>Quiz Score</th>
+                        <th>Overall Progress</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr><td>Maria Garcia</td><td>8/8</td><td>90%</td><td>100%</td></tr>
+                    <tr><td>Juan Perez</td><td>5/8</td><td>Pending</td><td>60%</td></tr>
+                    <tr><td>Ana Lopez</td><td>8/8</td><td>100%</td><td>100%</td></tr>
+                    <tr style="background: #FEF3C7;">
+                        <td><strong>Current User (You)</strong></td>
+                        <td id="dash-acts">0/8</td>
+                        <td id="dash-quiz">Pending</td>
+                        <td id="dash-prog">0%</td>
+                    </tr>
+                </tbody>
+            </table>
+        </section>
+
+        <!-- 11. Educational Justification -->
+        <section id="justification" class="section">
+            <h2>Educational Justification</h2>
+            <div class="card" style="text-align: left;">
+                <p><strong>Hobby Explorer</strong> is designed based on SLA (Second Language Acquisition) principles for A1 EFL learners:</p>
+                <br>
+                <ul>
+                    <li><strong>Vocabulary Acquisition:</strong> Pairs visual stimuli (icons) with auditory input (TTS) and text, supporting dual-coding theory.</li>
+                    <li><strong>Listening Comprehension:</strong> Exposes students to comprehensible input using familiar vocabulary in short, clear sentences.</li>
+                    <li><strong>Writing Practice:</strong> Uses scaffolding ("My favorite hobby is...") to help beginners produce language without anxiety.</li>
+                    <li><strong>Personalized AI Learning:</strong> The simulated AI Tutor provides immediate, constructive feedback (noticing hypothesis) and the recommender creates a personalized emotional connection to the target language.</li>
+                    <li><strong>Student Engagement:</strong> Gamification elements (drag-and-drop, progress bars, score tracking) lower the affective filter and increase motivation.</li>
+                </ul>
+            </div>
+        </section>
+    </main>
+
+    <script>
+        // --- State Management ---
+        let score = 0;
+        let completedActivities = new Set();
+        
+        const sections = [
+            { id: 'welcome', name: 'Welcome' },
+            { id: 'learn', name: '1. Learn' },
+            { id: 'match', name: '2. Match' },
+            { id: 'listening', name: '3. Listening' },
+            { id: 'grammar', name: '4. Grammar' },
+            { id: 'writing', name: '5. Writing' },
+            { id: 'recommender', name: '6. Recommender' },
+            { id: 'quiz', name: '7. Quiz' },
+            { id: 'dashboard', name: 'Dashboard' },
+            { id: 'justification', name: 'Pedagogy' }
+        ];
+
+        const hobbies = [
+            { word: "Reading", emoji: "📖", sentence: "I read books every day." },
+            { word: "Dancing", emoji: "💃", sentence: "I love to move to the music." },
+            { word: "Swimming", emoji: "🏊", sentence: "I swim in the pool." },
+            { word: "Playing Soccer", emoji: "⚽", sentence: "I play soccer with my friends." },
+            { word: "Painting", emoji: "🎨", sentence: "I paint pictures with colors." },
+            { word: "Listening to Music", emoji: "🎧", sentence: "I listen to pop music." },
+            { word: "Gaming", emoji: "🎮", sentence: "I play video games." },
+            { word: "Cooking", emoji: "🍳", sentence: "I cook food in the kitchen." },
+            { word: "Cycling", emoji: "🚴", sentence: "I ride my bike in the park." },
+            { word: "Singing", emoji: "🎤", sentence: "I sing my favorite songs." },
+            { word: "Photography", emoji: "📷", sentence: "I take photos with my camera." },
+            { word: "Drawing", emoji: "🖍️", sentence: "I draw with my pencils." }
+        ];
+
+        // --- Initialization ---
+        function init() {
+            renderNav();
+            renderLearnSection();
+            renderMatchSection();
+            renderListeningSection();
+            renderGrammarSection();
+            renderQuizSection();
+        }
+
+        function updateProgress(activityId) {
+            completedActivities.add(activityId);
+            const progress = Math.round((completedActivities.size / 6) * 100);
+            const boundedProgress = Math.min(progress, 100);
+            document.getElementById('progress-bar').style.width = `${boundedProgress}%`;
+            document.getElementById('progress-text').innerText = `${boundedProgress}%`;
+            document.getElementById('dash-acts').innerText = `${Math.min(completedActivities.size, 6)}/6`;
+            document.getElementById('dash-prog').innerText = `${boundedProgress}%`;
+        }
+
+        function addScore(points) {
+            score += points;
+            document.getElementById('score-display').innerText = score;
+        }
+
+        // --- Navigation ---
+        function renderNav() {
+            const nav = document.getElementById('navbar');
+            sections.forEach(sec => {
+                const btn = document.createElement('button');
+                btn.innerText = sec.name;
+                btn.onclick = () => navigate(sec.id);
+                if(sec.id === 'welcome') btn.classList.add('active');
+                nav.appendChild(btn);
+            });
+        }
+
+        function navigate(sectionId) {
+            document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+            document.querySelectorAll('nav button').forEach(b => b.classList.remove('active'));
+            document.getElementById(sectionId).classList.add('active');
+            
+            // Highlight nav button
+            const buttons = document.querySelectorAll('nav button');
+            const targetIndex = sections.findIndex(s => s.id === sectionId);
+            if(buttons[targetIndex]) buttons[targetIndex].classList.add('active');
+        }
+
+        // --- Text to Speech ---
+        function speak(text) {
+            const utterance = new SpeechSynthesisUtterance(text);
+            utterance.lang = 'en-US';
+            utterance.rate = 0.9;
+            window.speechSynthesis.speak(utterance);
+        }
+
+        // --- 2. Learn Section ---
+        function renderLearnSection() {
+            const grid = document.getElementById('learn-grid');
+            hobbies.forEach(hobby => {
+                grid.innerHTML += `
+                    <div class="card">
+                        <div class="emoji-large">${hobby.emoji}</div>
+                        <h3>${hobby.word}</h3>
+                        <p style="color: #6B7280; font-size: 0.9rem;">${hobby.sentence}</p>
+                        <button class="btn" onclick="speak('${hobby.word}. ${hobby.sentence}')">🔊 Listen</button>
+                    </div>
+                `;
+            });
+        }
+
+        // --- 3. Match Section (Drag & Drop) ---
+        function renderMatchSection() {
+            const draggables = document.getElementById('drag-items');
+            const dropzones = document.getElementById('drop-zones');
+            
+            // Pick 5 random hobbies for matching
+            const shuffled = [...hobbies].sort(() => 0.5 - Math.random()).slice(0, 5);
+            const emojis = [...shuffled].sort(() => 0.5 - Math.random());
+
+            emojis.forEach((h, i) => {
+                draggables.innerHTML += `<div class="draggable" draggable="true" ondragstart="drag(event)" id="drag-${i}" data-word="${h.word}">${h.emoji}</div>`;
+            });
+
+            shuffled.forEach((h, i) => {
+                dropzones.innerHTML += `<div class="dropzone" ondrop="drop(event)" ondragover="allowDrop(event)" data-word="${h.word}">${h.word}</div>`;
+            });
+        }
+
+        function allowDrop(ev) { ev.preventDefault(); }
+        function drag(ev) { ev.dataTransfer.setData("text", ev.target.id); }
+        function drop(ev) {
+            ev.preventDefault();
+            const data = ev.dataTransfer.getData("text");
+            const draggedElement = document.getElementById(data);
+            const dropzone = ev.target;
+
+            if (dropzone.getAttribute('data-word') === draggedElement.getAttribute('data-word')) {
+                dropzone.innerHTML = `${draggedElement.innerHTML} ${dropzone.getAttribute('data-word')}`;
+                dropzone.classList.add('correct');
+                draggedElement.style.display = 'none';
+                addScore(10);
+                
+                // Check if all done
+                if(document.querySelectorAll('.dropzone.correct').length === 5) {
+                    updateProgress('match');
+                }
+            }
+        }
+
+        // --- 4. Listening Section ---
+        const listenQs = [
+            { text: "I like books and I read every day.", ans: "Reading" },
+            { text: "I use my camera to take pictures.", ans: "Photography" },
+            { text: "I ride my bike in the park.", ans: "Cycling" },
+            { text: "I move my body to the music.", ans: "Dancing" },
+            { text: "I make food in the kitchen.", ans: "Cooking" }
+        ];
+
+        function renderListeningSection() {
+            const container = document.getElementById('listen-questions');
+            listenQs.forEach((q, i) => {
+                container.innerHTML += `
+                    <div class="question-box">
+                        <p><strong>Question ${i+1}:</strong> Listen and select the hobby.</p>
+                        <button class="btn btn-secondary" style="margin-bottom: 10px;" onclick="speak('${q.text}')">🔊 Play Audio</button>
+                        <select id="listen-q-${i}" style="padding: 10px; border-radius: 5px; width: 100%;">
+                            <option value="">Select an answer...</option>
+                            ${hobbies.map(h => `<option value="${h.word}">${h.word}</option>`).join('')}
+                        </select>
+                    </div>
+                `;
+            });
+        }
+
+        function checkListening() {
+            let correct = 0;
+            listenQs.forEach((q, i) => {
+                const val = document.getElementById(`listen-q-${i}`).value;
+                if(val === q.ans) correct++;
+            });
+            const feedback = document.getElementById('listen-feedback');
+            feedback.innerText = `You got ${correct} out of ${listenQs.length} correct!`;
+            feedback.className = `feedback-box ${correct === listenQs.length ? 'success' : 'error'}`;
+            addScore(correct * 10);
+            if(correct === listenQs.length) updateProgress('listen');
+        }
+
+        // --- 5. Grammar Section ---
+        const grammarQs = [
+            { q: "I ____ playing soccer.", opts: ["like", "likes", "liking"], ans: 0 },
+            { q: "She ____ reading books.", opts: ["love", "loves", "loving"], ans: 1 },
+            { q: "My favorite hobby ____ painting.", opts: ["am", "are", "is"], ans: 2 },
+            { q: "We ____ enjoy dancing.", opts: ["don't", "doesn't", "not"], ans: 0 },
+            { q: "I love ____ to music.", opts: ["listen", "listens", "listening"], ans: 2 }
+        ];
+
+        function renderGrammarSection() {
+            const container = document.getElementById('grammar-questions');
+            grammarQs.forEach((q, i) => {
+                let optionsHTML = q.opts.map((opt, j) => 
+                    `<label><input type="radio" name="gq${i}" value="${j}"> ${opt}</label>`
+                ).join('');
+                container.innerHTML += `
+                    <div class="question-box">
+                        <p>${i+1}. ${q.q}</p>
+                        <div class="options">${optionsHTML}</div>
+                    </div>
+                `;
+            });
+        }
+
+        function checkGrammar() {
+            let correct = 0;
+            grammarQs.forEach((q, i) => {
+                const checked = document.querySelector(`input[name="gq${i}"]:checked`);
+                if(checked && parseInt(checked.value) === q.ans) correct++;
+            });
+            const feedback = document.getElementById('grammar-feedback');
+            feedback.innerText = `You got ${correct} out of ${grammarQs.length} correct!`;
+            feedback.className = `feedback-box ${correct === grammarQs.length ? 'success' : 'error'}`;
+            addScore(correct * 10);
+            if(correct === grammarQs.length) updateProgress('grammar');
+        }
+
+        // --- 6 & 7. Writing & AI Feedback ---
+        function submitWriting() {
+            const s1 = document.getElementById('write-1').value.trim();
+            const s2 = document.getElementById('write-2').value.trim();
+            const feedback = document.getElementById('ai-feedback');
+
+            if(!s1 || !s2) {
+                feedback.innerText = "Please fill in both text boxes.";
+                feedback.className = "feedback-box error";
+                return;
+            }
+
+            // Simulate AI Grammar Check
+            let suggestions = [];
+            if(s1[0] !== s1[0].toUpperCase()) suggestions.push("Remember to capitalize the first letter of your sentences.");
+            if(!s1.endsWith('.') && !s2.endsWith('.')) suggestions.push("Don't forget to put a period (.) at the end of your sentences.");
+            if(s2.toLowerCase().includes('i like') && s2.includes(' i ')) suggestions.push("Always capitalize the pronoun 'I'.");
+
+            let msg = "<strong>AI Tutor:</strong> Great job practicing your writing! Your ideas are clear. 🌟";
+            if(suggestions.length > 0) {
+                msg += "<br><br><strong>Tips:</strong><ul>" + suggestions.map(s => `<li>${s}</li>`).join('') + "</ul>";
+                feedback.className = "feedback-box warning";
+                feedback.style.background = "#FEF3C7";
+                feedback.style.color = "#92400E";
+            } else {
+                feedback.className = "feedback-box success";
+                addScore(20);
+                updateProgress('writing');
+            }
+            
+            feedback.innerHTML = msg;
+            feedback.style.display = "block";
+        }
+
+        // --- 8. Hobby Recommender ---
+        function generateRecommendation() {
+            const sports = document.getElementById('rec-sports').checked;
+            const art = document.getElementById('rec-art').checked;
+            const tech = document.getElementById('rec-tech').checked;
+            const out = document.getElementById('rec-outdoors').checked;
+            
+            let recs = [];
+            if(sports) recs.push("Playing Soccer ⚽", "Swimming 🏊");
+            if(art) recs.push("Painting 🎨", "Drawing 🖍️", "Photography 📷");
+            if(tech) recs.push("Gaming 🎮", "Photography 📷");
+            if(out) recs.push("Cycling 🚴", "Photography 📷");
+            if(recs.length === 0) recs.push("Reading 📖", "Listening to Music 🎧", "Cooking 🍳");
+
+            // Deduplicate
+            recs = [...new Set(recs)];
+
+            const resultBox = document.getElementById('rec-result');
+            resultBox.innerHTML = `<strong>AI Recommender:</strong> Based on your answers, you might enjoy:<br><br> <span style="color: var(--primary); font-weight: bold;">${recs.join(', ')}</span>`;
+            resultBox.className = "feedback-box success";
+            updateProgress('recommender');
+        }
+
+        // --- 9. Final Quiz ---
+        const finalQs = [
+            { q: "What is the English word for making food?", opts: ["Dancing", "Cooking", "Reading"], ans: 1 },
+            { q: "Complete: I _____ to music every day.", opts: ["listen", "listens", "listening"], ans: 0 },
+            { q: "Which hobby uses a camera?", opts: ["Painting", "Photography", "Gaming"], ans: 1 },
+            { q: "I _____ swimming.", opts: ["loves", "don't like", "am"], ans: 1 }
+        ];
+
+        function renderQuizSection() {
+            const container = document.getElementById('quiz-questions');
+            finalQs.forEach((q, i) => {
+                let optionsHTML = q.opts.map((opt, j) => 
+                    `<label><input type="radio" name="fq${i}" value="${j}"> ${opt}</label>`
+                ).join('');
+                container.innerHTML += `
+                    <div class="question-box">
+                        <p>${i+1}. ${q.q}</p>
+                        <div class="options">${optionsHTML}</div>
+                    </div>
+                `;
+            });
+        }
+
+        function submitQuiz() {
+            let correct = 0;
+            finalQs.forEach((q, i) => {
+                const checked = document.querySelector(`input[name="fq${i}"]:checked`);
+                if(checked && parseInt(checked.value) === q.ans) correct++;
+            });
+            
+            const pct = (correct / finalQs.length) * 100;
+            const feedback = document.getElementById('quiz-feedback');
+            feedback.innerHTML = `Quiz Complete! <br> You scored ${correct}/${finalQs.length} (${pct}%) <br> 🎉 Congratulations! 🎉`;
+            feedback.className = `feedback-box success`;
+            
+            addScore(correct * 20);
+            updateProgress('quiz');
+            document.getElementById('dash-quiz').innerText = `${pct}%`;
+        }
+
+        // Run Init
+        window.onload = init;
+    </script>
+</body>
+</html>
